@@ -65,6 +65,7 @@ export function VideoLessonPlayer({
   const [completed, setCompleted] = useState(initialCompleted);
   const [justCompletedXp, setJustCompletedXp] = useState<number | null>(null);
   const [showCompleteBanner, setShowCompleteBanner] = useState(initialCompleted);
+  const [videoError, setVideoError] = useState<string | null>(null);
 
   async function reportProgress(
     pos: number,
@@ -265,10 +266,18 @@ export function VideoLessonPlayer({
             playsInline
             preload="metadata"
             onClick={togglePlay}
-            onPlay={() => setPlaying(true)}
+            onPlay={() => {
+              setVideoError(null);
+              setPlaying(true);
+            }}
             onPause={() => setPlaying(false)}
             onTimeUpdate={handleTimeUpdate}
             onEnded={handleEnded}
+            onError={() =>
+              setVideoError(
+                "Video stream is unavailable right now. On Netlify, confirm all 14 MP4s are uploaded to your private Supabase Storage bucket and NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY are set."
+              )
+            }
           >
             {hasSubtitles && (
               <track
@@ -281,7 +290,15 @@ export function VideoLessonPlayer({
             )}
           </video>
 
-          {!playing && (
+          {videoError && (
+            <div className="absolute inset-0 flex items-center justify-center bg-[#070B12]/90 p-6 text-center">
+              <p className="max-w-md rounded-xl border border-[#FFB547]/40 bg-[#FFB547]/10 px-4 py-3 text-xs leading-relaxed text-[#FFB547]">
+                {videoError}
+              </p>
+            </div>
+          )}
+
+          {!playing && !videoError && (
             <button
               type="button"
               onClick={togglePlay}

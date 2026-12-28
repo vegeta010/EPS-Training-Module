@@ -15,6 +15,28 @@ Apply the SQL migrations in order via Supabase CLI (`supabase db push`) or `psql
 
 Create private Supabase Storage buckets (`public = false`) for `training-videos`, `training-subtitles`, `training-assets`, and `certificates`. Never mark training video buckets public.
 
+### Private Video Series Streaming on Netlify (No Credit Card Required)
+The 14 animated MP4 episodes (`EP01`–`EP14`, **~483 MiB total**, largest **45.82 MiB**) exceed Git/Netlify function bundle limits and are hosted in the private `training-videos` Supabase Storage bucket (fits within Supabase Free's 1 GB storage and 50 MB per-file cap).
+
+1. Create a free Supabase project (no credit card required) and copy **Project URL** and **Service Role / Secret key** (`Settings → API` / `API Keys`).
+2. Add them locally in `.env.local` (never commit `.env.local`):
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+   SUPABASE_SERVICE_ROLE_KEY=<service_role_or_sb_secret_key>
+   SUPABASE_STORAGE_BUCKET=training-videos
+   ```
+3. Preview and upload all 14 MP4s via resumable TUS upload (6 MB chunks):
+   ```bash
+   npm run upload:videos:supabase -- --dry-run
+   npm run upload:videos:supabase
+   ```
+   The script refuses to upload to a public bucket, automatically creates a private `training-videos` bucket if missing, skips matching files on re-runs, and verifies signed URL generation.
+4. Set `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_STORAGE_BUCKET=training-videos` in **Netlify → Site Configuration → Environment Variables**, then redeploy.
+
+> **How Auth Stays Enforced**: `/api/media/videos/[id]` always checks the session cookie via `requireApiAuth()` first. When a video file is absent from local disk (on Netlify), the API mints a short-lived signed URL (default 1 hour, `Cache-Control: private, no-store`) and returns a `302` redirect to Supabase Storage, which natively supports HTTP `Range` seeking. During local dev, existing files in `storage/videos/series/` stream directly from disk with zero Supabase egress.
+>
+> **Free-Tier Notes**: Supabase Free includes 5 GB uncached + 5 GB cached egress/month and pauses projects after 7 days of inactivity (manually unpause in the Supabase Dashboard).
+
 ## 3. Hosting on Netlify (Next.js 15 App Router Runtime)
 
 This platform uses Next.js Server Components, Middleware, API Route Handlers, authenticated video Range streaming, server-side quiz grading, and PDF certificate generation. Because of these server features, deploy using **Netlify's Next.js Runtime** (`@netlify/plugin-nextjs`, pre-configured in `netlify.toml`) — do **not** drag-and-drop `.next/` into static Netlify Drop.

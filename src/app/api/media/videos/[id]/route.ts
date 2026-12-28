@@ -5,6 +5,11 @@ import "@/lib/db/seed";
 import { dbGet } from "@/lib/db";
 import { requireApiAuth } from "@/lib/auth/session";
 import { resolveStoredMediaPath } from "@/lib/storage";
+import {
+  createSupabaseSignedVideoUrl,
+  getSupabaseObjectPathForStoredPath,
+  isSupabaseStorageConfigured,
+} from "@/lib/supabase-storage";
 
 export const runtime = "nodejs";
 
@@ -12,6 +17,40 @@ const DEFAULT_RANGE_CHUNK_BYTES = 2 * 1024 * 1024; // 2 MB per open-ended range 
 
 function toWebStream(stream: fs.ReadStream): ReadableStream<Uint8Array> {
   return Readable.toWeb(stream) as unknown as ReadableStream<Uint8Array>;
+}
+
+async function maybeRedirectToSupabase(
+  video: { file_path: string },
+  isHead: boolean
+): Promise<NextResponse | null> {
+  const objectPath = getSupabaseObjectPathForStoredPath(video.file_path);
+  if (!objectPath) return null;
+
+  if (!isSupabaseStorageConfigured()) {
+    if (video.file_path.startsWith("supabase://")) {
+      return isHead
+        ? new NextResponse(null, { status: 503 })
+        : NextResponse.json(
+            { error: "Supabase Storage is not configured on this server." },
+            { status: 503 }
+          );
+    }
+    return null;
+  }
+
+  const result = await createSupabaseSignedVideoUrl(objectPath);
+  if ("error" in result) {
+    return isHead
+      ? new NextResponse(null, { status: result.status })
+      : NextResponse.json({ error: result.error }, { status: result.status });
+  }
+
+  return NextResponse.redirect(result.url, {
+    status: 302,
+    headers: {
+      "Cache-Control": "private, no-store",
+    },
+  });
 }
 
 export async function HEAD(
@@ -32,8 +71,15 @@ export async function HEAD(
     return new NextResponse(null, { status: 404 });
   }
 
+  if (video.file_path.startsWith("supabase://")) {
+    const supabaseRes = await maybeRedirectToSupabase(video, true);
+    if (supabaseRes) return supabaseRes;
+  }
+
   const absPath = resolveStoredMediaPath(video.file_path);
   if (!absPath) {
+    const supabaseRes = await maybeRedirectToSupabase(video, true);
+    if (supabaseRes) return supabaseRes;
     return new NextResponse(null, { status: 404 });
   }
 
@@ -67,8 +113,15 @@ export async function GET(
     return NextResponse.json({ error: "Video not found." }, { status: 404 });
   }
 
+  if (video.file_path.startsWith("supabase://")) {
+    const supabaseRes = await maybeRedirectToSupabase(video, false);
+    if (supabaseRes) return supabaseRes;
+  }
+
   const absPath = resolveStoredMediaPath(video.file_path);
   if (!absPath) {
+    const supabaseRes = await maybeRedirectToSupabase(video, false);
+    if (supabaseRes) return supabaseRes;
     return NextResponse.json(
       { error: "Training video file unavailable on storage." },
       { status: 404 }
