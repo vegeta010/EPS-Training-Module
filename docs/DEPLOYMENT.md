@@ -43,27 +43,6 @@ npx netlify-cli deploy --build --prod
 
 > **Demo vs. Production Database Note on Netlify**: Out of the box, Netlify Functions run with an ephemeral `/tmp` SQLite database (`node:sqlite`), which works immediately for live demos and stakeholder reviews, while data resets across cold starts. For persistent multi-user corporate production records, apply `supabase/migrations/0001_initial_schema.sql` + `0002_rls_policies.sql` on Supabase/PostgreSQL and connect private object storage.
 
-### Private Video Streaming on Netlify with Cloudflare R2 (Zero Egress Fees)
-Because the 14 HD episode MP4s (`484 MB` total) exceed Netlify's 250 MB serverless function bundle limit, store them in a **private Cloudflare R2 bucket** (keep public access **disabled**). After verifying the employee's session, `/api/media/videos/[id]` returns a `302` redirect to a short-lived `AWS4-HMAC-SHA256` presigned R2 URL (`Cache-Control: private, no-store`), supporting smooth HTTP 206 seeking directly from R2.
-
-1. In Cloudflare Dashboard → **R2 Object Storage**: create a private bucket (e.g., `epack-eps-videos`). Do **not** enable public r2.dev access.
-2. Under **R2 → Manage R2 API Tokens**, create:
-   - An **Object Read & Write** token scoped to `epack-eps-videos` for uploading from your laptop (put it in `.env.local`, never commit it).
-   - An **Object Read Only** token scoped to `epack-eps-videos` for Netlify runtime (least privilege).
-3. Upload all 14 videos once from your machine:
-   ```bash
-   # Put R2_ACCOUNT_ID, R2_BUCKET_NAME, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY in .env.local
-   npm run upload:r2 -- --dry-run   # preview 14 files (484 MB)
-   npm run upload:r2                # uploads & verifies HTTP 206 Range streaming
-   ```
-4. In Netlify Dashboard → **Site configuration → Environment variables**, set:
-   - `R2_ACCOUNT_ID`
-   - `R2_BUCKET_NAME`
-   - `R2_ACCESS_KEY_ID` *(Read-Only token)*
-   - `R2_SECRET_ACCESS_KEY` *(Read-Only token)*
-   - *(Optional)* `R2_PRESIGNED_TTL_SECONDS=3600`
-5. Trigger a redeploy in Netlify. Locally without `R2_*` env vars, `/api/media/videos/[id]` automatically falls back to `storage/videos/series/`.
-
 ## 4. Build & Start Production Server (Self-Hosted Node.js)
 ```bash
 npm ci

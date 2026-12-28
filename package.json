@@ -14,7 +14,6 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "generate:demo-videos": "node scripts/generate-demo-videos.mjs",
-    "upload:r2": "node scripts/upload-videos-to-r2.mjs",
     "verify:platform": "node scripts/verify-platform.mjs"
   },
   "dependencies": {
