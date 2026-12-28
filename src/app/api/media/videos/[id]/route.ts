@@ -5,6 +5,11 @@ import "@/lib/db/seed";
 import { dbGet } from "@/lib/db";
 import { requireApiAuth } from "@/lib/auth/session";
 import { resolveStoredMediaPath } from "@/lib/storage";
+import {
+  createR2PresignedUrl,
+  getR2ObjectKeyForStoredPath,
+  isR2Configured,
+} from "@/lib/r2";
 
 export const runtime = "nodejs";
 
@@ -12,6 +17,37 @@ const DEFAULT_RANGE_CHUNK_BYTES = 2 * 1024 * 1024; // 2 MB per open-ended range 
 
 function toWebStream(stream: fs.ReadStream): ReadableStream<Uint8Array> {
   return Readable.toWeb(stream) as unknown as ReadableStream<Uint8Array>;
+}
+
+function maybeRedirectToR2(
+  method: "GET" | "HEAD",
+  video: { file_path: string; mime_type: string }
+): NextResponse | null {
+  const r2Key = getR2ObjectKeyForStoredPath(video.file_path);
+  if (!r2Key) return null;
+
+  if (!isR2Configured()) {
+    if (video.file_path.startsWith("r2://")) {
+      return NextResponse.json(
+        { error: "Cloudflare R2 storage is not configured on this server." },
+        { status: 503 }
+      );
+    }
+    return null;
+  }
+
+  const signedUrl = createR2PresignedUrl({
+    method,
+    key: r2Key,
+    contentType: method === "GET" ? video.mime_type || "video/mp4" : undefined,
+  });
+
+  return NextResponse.redirect(signedUrl, {
+    status: 302,
+    headers: {
+      "Cache-Control": "private, no-store",
+    },
+  });
 }
 
 export async function HEAD(
@@ -31,6 +67,9 @@ export async function HEAD(
   if (!video) {
     return new NextResponse(null, { status: 404 });
   }
+
+  const r2Response = maybeRedirectToR2("HEAD", video);
+  if (r2Response) return r2Response;
 
   const absPath = resolveStoredMediaPath(video.file_path);
   if (!absPath) {
@@ -66,6 +105,9 @@ export async function GET(
   if (!video) {
     return NextResponse.json({ error: "Video not found." }, { status: 404 });
   }
+
+  const r2Response = maybeRedirectToR2("GET", video);
+  if (r2Response) return r2Response;
 
   const absPath = resolveStoredMediaPath(video.file_path);
   if (!absPath) {
