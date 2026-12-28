@@ -58,6 +58,7 @@ const LEARNER_NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/journey", label: "Learning Journey", icon: Map },
   { href: "/courses", label: "Courses", icon: BookOpen },
+  { href: "/videos", label: "Video Series", icon: Video },
   { href: "/activities", label: "Activities", icon: Puzzle },
   { href: "/games", label: "EPS Games", icon: Gamepad2 },
   { href: "/simulation", label: "3D Simulation", icon: Factory },

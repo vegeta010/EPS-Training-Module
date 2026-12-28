@@ -14,9 +14,10 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { dbAll, dbGet, safeJsonParse } from "@/lib/db";
 import masterSeed from "@/lib/db/epack_antigravity_seed_data.json";
 import { parseLessonTranscript } from "@/lib/lessons/parseTranscript";
+import { EPACK_VIDEO_BY_ID } from "@/lib/videos/series-catalog";
 import { AuthenticatedShell } from "@/components/layout/AuthenticatedShell";
 import { GovernanceBadge } from "@/components/ui/Primitives";
-import { VideoLessonPlayer } from "@/components/video/VideoLessonPlayer";
+import { LessonVideoSection } from "@/components/video/LessonVideoSection";
 import { LessonStudyTabs } from "@/components/lessons/LessonStudyTabs";
 import { Level02GradeReference } from "@/components/lessons/Level02GradeReference";
 import { EpsVisualCard } from "@/components/visuals/EpsVisuals";
@@ -59,28 +60,51 @@ export default async function LessonPlayerPage({
 
   if (!lesson) notFound();
 
-  const video = dbGet<{
+  const videoRows = dbAll<{
     id: string;
+    title: string;
+    description: string;
     duration_seconds: number;
     subtitle_vtt_path: string | null;
     min_watch_percent: number;
   }>(
-    `SELECT id, duration_seconds, subtitle_vtt_path, min_watch_percent
-     FROM videos WHERE lesson_id = ? LIMIT 1`,
+    `SELECT id, title, description, duration_seconds, subtitle_vtt_path, min_watch_percent
+     FROM videos WHERE lesson_id = ? ORDER BY id ASC`,
     [lessonId]
   );
 
-  const videoProgress = video
-    ? dbGet<{
-        last_position_seconds: number;
-        watched_percent: number;
-        is_completed: number;
-      }>(
-        `SELECT last_position_seconds, watched_percent, is_completed
-         FROM video_progress WHERE user_id = ? AND video_id = ?`,
-        [user.userId, video.id]
-      )
-    : undefined;
+  const videoProgressRows =
+    videoRows.length > 0
+      ? dbAll<{
+          video_id: string;
+          last_position_seconds: number;
+          watched_percent: number;
+          is_completed: number;
+        }>(
+          `SELECT video_id, last_position_seconds, watched_percent, is_completed
+           FROM video_progress WHERE user_id = ? AND lesson_id = ?`,
+          [user.userId, lessonId]
+        )
+      : [];
+
+  const progressByVideoId = new Map(videoProgressRows.map((p) => [p.video_id, p]));
+  const lessonVideos = videoRows.map((v) => {
+    const vp = progressByVideoId.get(v.id);
+    const meta = EPACK_VIDEO_BY_ID.get(v.id);
+    return {
+      id: v.id,
+      title: v.title,
+      description: v.description,
+      durationSeconds: v.duration_seconds,
+      hasSubtitles: Boolean(v.subtitle_vtt_path),
+      requiredPercent: v.min_watch_percent || 70,
+      initialPosition: vp?.last_position_seconds ?? 0,
+      initialWatchedPercent: vp?.watched_percent ?? 0,
+      initialCompleted: Boolean(vp?.is_completed),
+      keyTakeaway: meta?.keyTakeaway ?? null,
+      approvalNote: meta?.approvalNote ?? null,
+    };
+  });
 
   const lessonProgress = dbGet<{ status: string }>(
     `SELECT status FROM lesson_progress WHERE user_id = ? AND lesson_id = ?`,
@@ -223,17 +247,10 @@ export default async function LessonPlayerPage({
 
         <div className="grid lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-8 space-y-6">
-            {video ? (
-              <VideoLessonPlayer
-                videoId={video.id}
-                lessonTitle={lesson.title}
+            {lessonVideos.length > 0 ? (
+              <LessonVideoSection
+                videos={lessonVideos}
                 courseTitle={lesson.course_title}
-                durationSeconds={video.duration_seconds}
-                initialPosition={videoProgress?.last_position_seconds ?? 0}
-                initialWatchedPercent={videoProgress?.watched_percent ?? 0}
-                initialCompleted={Boolean(videoProgress?.is_completed)}
-                requiredPercent={video.min_watch_percent || 70}
-                hasSubtitles={Boolean(video.subtitle_vtt_path)}
                 nextActivitySlug={criteria.next_activity_slug}
                 nextLessonId={nextLesson?.id ?? null}
               />
@@ -272,7 +289,7 @@ export default async function LessonPlayerPage({
               sourceDocuments={sourceDocuments}
               videoRequirement={videoRequirement}
               courseQuizSlug={courseQuiz?.slug ?? null}
-              requireVideo={Boolean(video && criteria.require_video)}
+              requireVideo={Boolean(lessonVideos.length > 0 && criteria.require_video)}
               isCompleted={lessonProgress?.status === "completed"}
             />
 

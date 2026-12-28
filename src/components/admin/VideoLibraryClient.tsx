@@ -202,7 +202,11 @@ export function VideoLibraryClient({
                 <div className="min-w-0">
                   <p className="font-semibold text-[#F5F7FA] truncate">{v.title}</p>
                   <p className="text-[11px] text-[#AAB6C6] font-mono mt-0.5">
-                    {Math.round(v.file_size_bytes / 1024)} KB • Req {v.min_watch_percent}% •{" "}
+                    {v.file_size_bytes >= 1024 * 1024
+                      ? `${(v.file_size_bytes / (1024 * 1024)).toFixed(1)} MB`
+                      : `${Math.round(v.file_size_bytes / 1024)} KB`}{" "}
+                    • {Math.floor(v.duration_seconds / 60)}:
+                    {String(v.duration_seconds % 60).padStart(2, "0")} • Req {v.min_watch_percent}% •{" "}
                     {v.lesson_title || "Unlinked"}
                     {v.subtitle_vtt_path && (
                       <span className="ml-2 inline-flex items-center gap-0.5 text-[#41D9FF]">

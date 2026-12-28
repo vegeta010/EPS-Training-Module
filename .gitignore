@@ -6,6 +6,8 @@ out/
 data/
 storage/uploads/
 storage/certificates/
+storage/videos/series/
+Video/
 .env
 .env.local
 *.tsbuildinfo

@@ -18,7 +18,7 @@ export default async function AdminVideosPage() {
             v.file_size_bytes, v.duration_seconds, v.min_watch_percent, v.subtitle_vtt_path
      FROM videos v
      LEFT JOIN lessons l ON l.id = v.lesson_id
-     ORDER BY v.created_at DESC`
+     ORDER BY v.id ASC`
   );
 
   const lessons = dbAll<{ id: string; title: string }>(

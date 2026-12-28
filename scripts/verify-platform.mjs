@@ -59,7 +59,7 @@ async function run() {
     unauthDash.status === 307 || unauthDash.status === 302,
     "Unauthenticated /dashboard must redirect to /login"
   );
-  const unauthVideo = await req("/api/media/videos/vid_demo_01");
+  const unauthVideo = await req("/api/media/videos/vid_ep01");
   assert(
     unauthVideo.status === 401,
     "Private training video must reject unauthenticated access with 401"
@@ -102,6 +102,7 @@ async function run() {
     "/dashboard",
     "/journey",
     "/courses",
+    "/videos",
     "/courses/level-01-company-eps-foundation",
     "/courses/level-02-bead-grades-size-density",
     "/courses/level-07-safety-health-environment",
@@ -180,14 +181,20 @@ async function run() {
     lvl7QuizHtml.includes("UNTIMED") && lvl7QuizHtml.includes("NO COUNTDOWN TIMER"),
     "Level 07 safety assessment must be untimed with no countdown timer"
   );
+  const videosPageHtml = await (await req("/videos", {}, empCookie)).text();
+  for (let i = 1; i <= 14; i++) {
+    const epCode = `EP${String(i).padStart(2, "0")}`;
+    assert(videosPageHtml.includes(epCode), `/videos page missing episode ${epCode}`);
+  }
+
   console.log(
-    "[PASS] 4. Level 02 verbatim tables (TR-01..03), Level 07 EHS untimed disclaimer, & zero quiz answer leakage verified"
+    "[PASS] 4. Level 02 verbatim tables (TR-01..03), Level 07 EHS untimed disclaimer, /videos EP01–EP14, & zero quiz answer leakage verified"
   );
 
-  // 5. Authenticated Video Range Streaming (206) & VTT Subtitles
+  // 5. Authenticated Video Range Streaming (206) on Real 1080p MP4s (EP01 & EP14) & WebVTT Route
   const vidRange = await req(
-    "/api/media/videos/vid_demo_01",
-    { headers: { range: "bytes=0-1023" } },
+    "/api/media/videos/vid_ep01",
+    { headers: { range: "bytes=0-65535" } },
     empCookie
   );
   assert(vidRange.status === 206, `Expected 206 Partial Content for MP4 Range, got ${vidRange.status}`);
@@ -195,47 +202,53 @@ async function run() {
     (vidRange.headers.get("content-type") || "").includes("video/mp4"),
     "Expected video/mp4 Content-Type"
   );
+  const contentRange = vidRange.headers.get("content-range") || "";
+  const totalBytesMatch = contentRange.match(/\/(\d+)$/);
+  const totalBytes = totalBytesMatch ? parseInt(totalBytesMatch[1], 10) : 0;
+  assert(totalBytes > 30 * 1024 * 1024, `Expected real >30MB MP4 for vid_ep01, got ${contentRange}`);
 
-  const vttRes = await req("/api/media/subtitles/vid_demo_01", {}, empCookie);
+  const vid14Range = await req(
+    "/api/media/videos/vid_ep14",
+    { headers: { range: "bytes=0-1023" } },
+    empCookie
+  );
+  assert(vid14Range.status === 206, `Expected 206 Partial Content for vid_ep14, got ${vid14Range.status}`);
+
+  const vttRes = await req("/api/media/subtitles/vid_ep01", {}, empCookie);
   const vttText = await vttRes.text();
   assert(vttRes.status === 200 && vttText.startsWith("WEBVTT"), "Expected WebVTT subtitle stream");
-  console.log("[PASS] 5. Authenticated MP4 HTTP 206 Range streaming & WebVTT subtitles");
+  console.log("[PASS] 5. Authenticated HD MP4 HTTP 206 Range streaming (EP01 & EP14) & WebVTT route");
 
-  // 6. Video Progress & Server Watch-Threshold Verification
+  // 6. Video Progress & Server Watch-Threshold Verification on vid_ep01 (186s)
   const forged = await req(
-    "/api/videos/vid_demo_01/progress",
+    "/api/videos/vid_ep01/progress",
     {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ currentTime: 19, duration: 20, watchedSegment: [0, 19] }),
+      body: JSON.stringify({ currentTime: 180, duration: 186, watchedSegment: [0, 180] }),
     },
     empCookie
   );
   const forgedData = await forged.json();
   assert(forgedData.watchedPercent === 0, "Server must reject forged >15s single segment jump");
 
-  await req(
-    "/api/videos/vid_demo_01/progress",
-    {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ currentTime: 8, duration: 20, watchedSegment: [0, 8] }),
-    },
-    empCookie
-  );
-  const vidDoneRes = await req(
-    "/api/videos/vid_demo_01/progress",
-    {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ currentTime: 16, duration: 20, watchedSegment: [8, 16] }),
-    },
-    empCookie
-  );
-  const vidDone = await vidDoneRes.json();
+  let vidDone = null;
+  for (let t = 0; t < 140; t += 14) {
+    const segEnd = Math.min(t + 14, 140);
+    const res = await req(
+      "/api/videos/vid_ep01/progress",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ currentTime: segEnd, duration: 186, watchedSegment: [t, segEnd] }),
+      },
+      empCookie
+    );
+    vidDone = await res.json();
+  }
   assert(
-    vidDone.isCompleted === true && vidDone.watchedPercent >= 70,
-    "Video should complete after realistic >=70% watch"
+    vidDone && vidDone.isCompleted === true && vidDone.watchedPercent >= 70,
+    `Video vid_ep01 should complete after realistic >=70% watch, got ${JSON.stringify(vidDone)}`
   );
   console.log("[PASS] 6. Server-side video watch-threshold verification & skip protection");
 

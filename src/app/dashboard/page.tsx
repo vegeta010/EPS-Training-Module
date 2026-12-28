@@ -14,6 +14,7 @@ import {
   Gamepad2,
   Factory,
   ClipboardCheck,
+  Film,
 } from "lucide-react";
 import { getCurrentUser, getLearnerRank } from "@/lib/auth/session";
 import { dbAll, dbGet } from "@/lib/db";
@@ -269,6 +270,12 @@ export default async function DashboardPage() {
           {/* Quick Interactive Studios */}
           <div className="lg:col-span-4 grid grid-cols-1 gap-3">
             {[
+              {
+                href: "/videos",
+                icon: Film,
+                title: "EPACK EPS Video Series",
+                sub: "14 Animated Hindi Episodes (EP01–EP14)",
+              },
               {
                 href: "/simulation",
                 icon: Factory,

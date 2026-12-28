@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   },
   outputFileTracingIncludes: {
     "/**": [
-      "./storage/videos/**/*",
+      "./storage/videos/demo-*",
       "./storage/subtitles/**/*",
       "./db/migrations/**/*",
     ],

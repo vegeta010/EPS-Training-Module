@@ -5,6 +5,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { registerSeeder } from "./index";
 import masterSeed from "./epack_antigravity_seed_data.json";
 import { buildActivityConfig } from "./activity-configs";
+import { EPACK_VIDEO_SERIES } from "../videos/series-catalog";
 
 function levelCodeToCourseId(levelCode: string): string {
   const num = levelCode.replace(/^LEVEL/i, "").padStart(2, "0");
@@ -265,17 +266,17 @@ export function seedDatabase(db: DatabaseSync) {
     }
   }
   const lessonModuleMap = new Map<string, string>();
-  const demoVideoLessonIds = new Set(["les_level01_1", "les_level01_2", "les_level01_3"]);
+  const videoLessonIds = new Set(EPACK_VIDEO_SERIES.map((ep) => ep.lessonId));
 
   const insertLesson = db.prepare(
     `INSERT OR IGNORE INTO lessons (id, module_id, course_id, slug, title, summary, learning_objectives_json, key_points_json, definitions_json, transcript, visual_asset_keys_json, sequence_order, lesson_type, completion_criteria_json, xp_reward, estimated_minutes, approval_status, is_published, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   );
   for (const l of masterSeed.lessons) {
     lessonModuleMap.set(l.id, l.module_id);
-    const hasDemoVideo = demoVideoLessonIds.has(l.id);
+    const hasLessonVideo = videoLessonIds.has(l.id);
     const enrichedCriteria = {
       ...(l.completion_criteria ?? {}),
-      require_video: hasDemoVideo,
+      require_video: hasLessonVideo,
       next_activity_slug: primaryActivityByLesson.get(l.id) ?? null,
       approval_badge_text: l.approval_badge_text,
       source_documents: l.source_documents,
@@ -307,19 +308,27 @@ export function seedDatabase(db: DatabaseSync) {
     );
   }
 
-  // 8. Private Demo Videos (stored in private storage/videos & storage/subtitles — NEVER public/)
-  const videoMeta = [
-    ["vid_demo_01", "les_level01_1", "Welcome to EPACK Petrochem & Business Overview [DEMO VIDEO]", "Clearly labelled demo placeholder MP4 pending EPACK corporate welcome video (VID01).", "storage/videos/demo-eps-01.mp4", "storage/subtitles/demo-eps-01.vtt", "eps_beads", 20, 70],
-    ["vid_demo_02", "les_level01_2", "What Is EPS? Polystyrene, Raw Beads & Blowing Agent Basics [DEMO VIDEO]", "Clearly labelled demo placeholder MP4 pending EPACK foundation animation (VID02).", "storage/videos/demo-eps-02.mp4", "storage/subtitles/demo-eps-02.vtt", "pre_expanded", 20, 70],
-    ["vid_demo_03", "les_level01_3", "EPS Physical Characteristics & Applications Overview [DEMO VIDEO]", "Clearly labelled demo placeholder MP4 pending EPACK applications overview (VID03).", "storage/videos/demo-eps-03.mp4", "storage/subtitles/demo-eps-03.vtt", "eps_applications", 20, 70],
-  ];
+  // 8. EPACK EPS Beginner Video Series (All 14 real Hindi animated episodes in private storage/videos/series/)
   const insertVideo = db.prepare(
     `INSERT OR IGNORE INTO videos (id, lesson_id, title, description, file_path, mime_type, file_size_bytes, duration_seconds, subtitle_vtt_path, thumbnail_key, min_watch_percent, require_uninterrupted, uploaded_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'video/mp4', ?, ?, ?, ?, ?, 0, 'usr_admin', ?, ?)`
   );
-  for (const v of videoMeta) {
-    const absPath = path.join(process.cwd(), v[4] as string);
-    const size = fs.existsSync(absPath) ? fs.statSync(absPath).size : 180000;
-    insertVideo.run(v[0], v[1], v[2], v[3], v[4], size, v[7], v[5], v[6], v[8], now, now);
+  for (const ep of EPACK_VIDEO_SERIES) {
+    const absPath = path.join(process.cwd(), ep.filePath);
+    const size = fs.existsSync(absPath) ? fs.statSync(absPath).size : 30 * 1024 * 1024;
+    insertVideo.run(
+      ep.id,
+      ep.lessonId,
+      ep.title,
+      ep.description,
+      ep.filePath,
+      size,
+      ep.durationSeconds,
+      null,
+      ep.thumbnailKey,
+      ep.minWatchPercent,
+      now,
+      now
+    );
   }
 
   // 9. Interactive Activities (All 12: ACTIVITY01–ACTIVITY12 mapped to playable engine configs)
