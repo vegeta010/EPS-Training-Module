@@ -2,14 +2,17 @@ import React from "react";
 import { AlertTriangle, ShieldCheck } from "lucide-react";
 
 export function DemoBanner({
-  title = "DEMO CURRICULUM ACTIVE",
-  message = "Clearly labelled demo content for preview & testing. Official EPACK videos, scripts, SOPs, and approved technical limits will replace placeholders via Admin Studio.",
+  show = true,
+  title = "CURRICULUM REVIEW ACTIVE",
+  message = "EP01–EP14 animated Hindi videos are loaded (EP03–14 are review drafts). Official EPACK SOPs, approved technical limits, and sign-offs are pending review in Admin Studio.",
   compact = false,
 }: {
+  show?: boolean;
   title?: string;
   message?: string;
   compact?: boolean;
 }) {
+  if (!show) return null;
   if (compact) {
     return (
       <div className="inline-flex items-center gap-2 rounded-lg border border-[#FFB547]/30 bg-[#FFB547]/10 px-3 py-1 text-xs font-medium text-[#FFB547]">

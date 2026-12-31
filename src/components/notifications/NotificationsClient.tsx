@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Bell, CheckCheck, ArrowRight } from "lucide-react";
+import { formatDisplayDateTime } from "@/lib/format-date";
 
 export interface NotificationItem {
   id: string;
@@ -70,7 +71,7 @@ export function NotificationsClient({ initial }: { initial: NotificationItem[] }
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-[10px] uppercase text-[#41D9FF]">{n.type}</span>
                   <span className="text-[10px] text-[#AAB6C6]">
-                    {n.created_at.slice(0, 16).replace("T", " ")}
+                    {formatDisplayDateTime(n.created_at)}
                   </span>
                   {!n.is_read && <span className="h-2 w-2 rounded-full bg-[#41D9FF]" />}
                 </div>

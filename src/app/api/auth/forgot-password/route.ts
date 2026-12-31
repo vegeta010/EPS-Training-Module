@@ -48,8 +48,13 @@ export async function POST(request: NextRequest) {
       ipAddress: ip,
     });
 
-    // If SMTP is not configured, expose a clearly marked local-dev test link
-    if (!process.env.SMTP_HOST) {
+    // Expose a development reset link strictly in local non-serverless dev when SMTP is not configured
+    const isLocalDev =
+      process.env.NODE_ENV !== "production" &&
+      !process.env.NETLIFY &&
+      !process.env.AWS_LAMBDA_FUNCTION_NAME &&
+      !process.env.VERCEL;
+    if (!process.env.SMTP_HOST && isLocalDev) {
       devResetLink = `/reset-password?token=${rawToken}`;
     }
   }
@@ -59,7 +64,7 @@ export async function POST(request: NextRequest) {
     message:
       "If an active account matches that email, a password reset link has been issued (valid for 30 minutes).",
     devNotice: devResetLink
-      ? "SMTP is not configured in this environment. Use this local test reset link:"
+      ? "SMTP is not configured in local development. Use this dev-only reset link:"
       : undefined,
     devResetLink,
   });

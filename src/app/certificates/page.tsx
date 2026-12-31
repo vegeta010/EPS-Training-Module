@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { BadgeCheck, Download, QrCode, ArrowRight, ShieldAlert } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbAll } from "@/lib/db";
+import { isCertificationDemo } from "@/lib/governance";
+import { formatDisplayDate } from "@/lib/format-date";
 import { AuthenticatedShell } from "@/components/layout/AuthenticatedShell";
 import { DemoBanner, StatusPill } from "@/components/ui/Primitives";
 
@@ -30,10 +32,13 @@ export default async function CertificatesPage() {
     [user.userId]
   );
 
+  const showCertBanner = isCertificationDemo() || certificates.some((c) => c.is_demo);
+
   return (
     <AuthenticatedShell>
       <div className="space-y-6">
         <DemoBanner
+          show={showCertBanner}
           title="CERTIFICATION GOVERNANCE"
           message="Generated demo certificates clearly display a sample notice until EPACK Petrochem formally approves official certification wording and authorised signatories."
         />
@@ -102,12 +107,14 @@ export default async function CertificatesPage() {
                     </div>
                     <div className="rounded-lg bg-[#070B12]/70 p-2.5 border border-white/[0.06]">
                       <p className="text-[9px] text-[#AAB6C6]">ISSUED</p>
-                      <p className="text-xs font-bold text-[#F5F7FA]">{cert.issued_at.slice(0, 10)}</p>
+                      <p className="text-xs font-bold text-[#F5F7FA]">
+                        {formatDisplayDate(cert.issued_at)}
+                      </p>
                     </div>
                     <div className="rounded-lg bg-[#070B12]/70 p-2.5 border border-white/[0.06]">
                       <p className="text-[9px] text-[#AAB6C6]">VALID UNTIL</p>
                       <p className="text-xs font-bold text-[#F5F7FA]">
-                        {cert.valid_until ? cert.valid_until.slice(0, 10) : "No Expiry"}
+                        {cert.valid_until ? formatDisplayDate(cert.valid_until) : "No Expiry"}
                       </p>
                     </div>
                   </div>

@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbAll, dbGet } from "@/lib/db";
+import { getCurriculumBannerState, isCourseDemo } from "@/lib/governance";
 import { AuthenticatedShell } from "@/components/layout/AuthenticatedShell";
 import { DemoBanner } from "@/components/ui/Primitives";
 import { QuizPlayer } from "@/components/quiz/QuizPlayer";
@@ -90,6 +91,8 @@ export default async function QuizDetailPage({
 
   const isSafetyQuiz = quiz.course_id === "crs_lvl_07" || quiz.slug === "level-07-assessment";
   const effectiveTimeLimit = isSafetyQuiz ? null : quiz.time_limit_seconds;
+  const banner = getCurriculumBannerState();
+  const showBanner = quiz.course_id ? isCourseDemo(quiz.course_id) : banner.show;
 
   return (
     <AuthenticatedShell>
@@ -101,7 +104,7 @@ export default async function QuizDetailPage({
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Assessments
         </Link>
 
-        <DemoBanner compact />
+        <DemoBanner show={showBanner} title={banner.title || "CURRICULUM REVIEW ACTIVE"} compact />
 
         {isSafetyQuiz && (
           <div className="rounded-xl border border-[#FF5D68]/40 bg-[#FF5D68]/[0.08] p-4 flex items-start gap-3 text-xs">

@@ -1,6 +1,7 @@
 import React from "react";
 import { AuthenticatedShell } from "@/components/layout/AuthenticatedShell";
 import { DemoBanner } from "@/components/ui/Primitives";
+import { getCurriculumBannerState } from "@/lib/governance";
 import { EpsBeadViewport } from "@/components/three/EpsBeadViewport";
 import { Factory3DExplorer } from "@/components/three/Factory3DExplorer";
 import { EpsVisualCard } from "@/components/visuals/EpsVisuals";
@@ -9,10 +10,13 @@ import { EPS_VISUAL_CATALOG } from "@/components/visuals/catalog";
 export const dynamic = "force-dynamic";
 
 export default async function SimulationPage() {
+  const banner = getCurriculumBannerState();
+
   return (
     <AuthenticatedShell>
       <div className="space-y-6">
         <DemoBanner
+          show={banner.show}
           title="INTERACTIVE 3D / 2D SIMULATION LAB"
           message="Educational 3D material visualizations and placeholder factory station layout. All machines are clearly marked educational models pending approved EPACK facility media and SOPs."
         />

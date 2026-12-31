@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CheckCircle2, XCircle, ShieldAlert } from "lucide-react";
 import "@/lib/db/seed";
 import { dbGet } from "@/lib/db";
+import { formatDisplayDate } from "@/lib/format-date";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 
 export default async function PublicCertificateVerifyPage({
@@ -66,8 +67,8 @@ export default async function PublicCertificateVerifyPage({
                   ["Employee ID", cert.employee_code],
                   ["Programme", `${cert.course_title} (v${cert.course_version}.0)`],
                   ["Assessment Score", `${cert.assessment_score}%`],
-                  ["Issued Date", cert.issued_at.slice(0, 10)],
-                  ["Valid Until", cert.valid_until ? cert.valid_until.slice(0, 10) : "No Expiry"],
+                  ["Issued Date", formatDisplayDate(cert.issued_at)],
+                  ["Valid Until", cert.valid_until ? formatDisplayDate(cert.valid_until) : "No Expiry"],
                 ].map(([label, val]) => (
                   <div key={label} className="rounded-xl border border-white/10 bg-[#0B1220] p-3.5">
                     <p className="text-[10px] font-mono text-[#AAB6C6]">{label}</p>

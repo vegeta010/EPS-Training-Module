@@ -66,24 +66,29 @@ async function run() {
   );
   console.log("[PASS] 1. Health check & unauthenticated route/media protection");
 
-  // 2. Demo Employee Login & RBAC Enforcement
+  // 2. Employee Login & RBAC Enforcement (set VERIFY_* env vars for local testing)
+  const empCreds = {
+    employeeId: process.env.VERIFY_EMP_ID || "",
+    email: process.env.VERIFY_EMP_EMAIL || "",
+    password: process.env.VERIFY_EMP_PASSWORD || "",
+  };
+  assert(
+    empCreds.employeeId && empCreds.email && empCreds.password,
+    "Set VERIFY_EMP_ID, VERIFY_EMP_EMAIL, and VERIFY_EMP_PASSWORD env vars to run verify:platform"
+  );
   const empLoginRes = await req("/api/auth/login", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      employeeId: "EMP-2026-0104",
-      email: "aarav.sharma@demo.epack.local",
-      password: "DemoEmployee!2026",
-    }),
+    body: JSON.stringify(empCreds),
   });
-  assert(empLoginRes.status === 200, `Demo employee login failed: ${empLoginRes.status}`);
+  assert(empLoginRes.status === 200, `Employee login failed: ${empLoginRes.status}`);
   const empCookie = extractSessionCookie(empLoginRes);
   assert(empCookie.length > 20, "Employee session cookie missing");
 
   const meRes = await req("/api/auth/me", {}, empCookie);
   const meData = await meRes.json();
   assert(
-    meRes.status === 200 && meData.user.employeeCode === "EMP-2026-0104",
+    meRes.status === 200 && meData.user.employeeCode === empCreds.employeeId.toUpperCase(),
     "Employee /api/auth/me mismatch"
   );
 
@@ -391,14 +396,19 @@ async function run() {
   console.log("[PASS] 10. EPACK Learning Companion grounding & no-hallucination guardrail verified");
 
   // 11. Super Admin Login, All 9 Admin Pages, Technical Review Register, Manager Scoping & Exports
+  const admCreds = {
+    employeeId: process.env.VERIFY_ADMIN_ID || "",
+    email: process.env.VERIFY_ADMIN_EMAIL || "",
+    password: process.env.VERIFY_ADMIN_PASSWORD || "",
+  };
+  assert(
+    admCreds.employeeId && admCreds.email && admCreds.password,
+    "Set VERIFY_ADMIN_ID, VERIFY_ADMIN_EMAIL, and VERIFY_ADMIN_PASSWORD env vars"
+  );
   const admLogin = await req("/api/auth/login", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      employeeId: "ADM-2026-0001",
-      email: "admin@demo.epack.local",
-      password: "DemoAdmin!2026",
-    }),
+    body: JSON.stringify(admCreds),
   });
   assert(admLogin.status === 200, "Super Admin login failed");
   const admCookie = extractSessionCookie(admLogin);
@@ -429,13 +439,19 @@ async function run() {
   }
 
   // Department Manager scoping check
+  const mgrCreds = {
+    employeeId: process.env.VERIFY_MGR_ID || "",
+    email: process.env.VERIFY_MGR_EMAIL || "",
+    password: process.env.VERIFY_MGR_PASSWORD || "",
+  };
+  assert(
+    mgrCreds.employeeId && mgrCreds.email && mgrCreds.password,
+    "Set VERIFY_MGR_ID, VERIFY_MGR_EMAIL, and VERIFY_MGR_PASSWORD env vars"
+  );
   const mgrLogin = await req("/api/auth/login", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      email: "manager.prod@demo.epack.local",
-      password: "DemoManager!2026",
-    }),
+    body: JSON.stringify(mgrCreds),
   });
   const mgrCookie = extractSessionCookie(mgrLogin);
   const mgrEmps = await (await req("/api/admin/employees", {}, mgrCookie)).json();

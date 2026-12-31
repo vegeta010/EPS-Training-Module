@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { History, CheckCircle2, PlayCircle, Puzzle, ClipboardCheck } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbAll } from "@/lib/db";
+import { formatDisplayDate, formatDisplayDateTime } from "@/lib/format-date";
 import { AuthenticatedShell } from "@/components/layout/AuthenticatedShell";
 import { StatusPill } from "@/components/ui/Primitives";
 
@@ -107,7 +108,7 @@ export default async function LearningHistoryPage() {
                 </div>
                 <p className="text-xs font-semibold text-[#F5F7FA] mt-1">{l.lesson_title}</p>
                 <p className="text-[11px] text-[#AAB6C6] mt-0.5">
-                  {l.course_title} • {l.updated_at.slice(0, 10)}
+                  {l.course_title} • {formatDisplayDate(l.updated_at)}
                 </p>
               </Link>
             ))}
@@ -129,7 +130,7 @@ export default async function LearningHistoryPage() {
               >
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[10px] text-[#AAB6C6]">
-                    {a.created_at.slice(0, 10)}
+                    {formatDisplayDate(a.created_at)}
                   </span>
                   <StatusPill variant={a.passed ? "success" : "warning"}>
                     {a.score_percent}%
@@ -168,7 +169,7 @@ export default async function LearningHistoryPage() {
                 <p className="text-xs font-semibold text-[#F5F7FA] mt-1">{q.quiz_title}</p>
                 <p className="text-[11px] text-[#AAB6C6] mt-0.5 flex items-center gap-1">
                   <CheckCircle2 className="h-3 w-3 text-[#41D9FF]" />{" "}
-                  {q.submitted_at.slice(0, 16).replace("T", " ")}
+                  {formatDisplayDateTime(q.submitted_at)}
                 </p>
               </Link>
             ))}

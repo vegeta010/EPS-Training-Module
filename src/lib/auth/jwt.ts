@@ -11,10 +11,25 @@ export interface JwtSessionPayload {
 }
 
 function getSecretKey(): Uint8Array {
-  const secret =
-    process.env.AUTH_SECRET ||
-    "epack-eps-academy-local-dev-secret-change-in-production-64chars-min";
-  return new TextEncoder().encode(secret);
+  const isProd =
+    process.env.NODE_ENV === "production" ||
+    Boolean(process.env.NETLIFY) ||
+    Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME) ||
+    Boolean(process.env.VERCEL);
+
+  const secret = process.env.AUTH_SECRET?.trim();
+  if (isProd) {
+    if (!secret || secret.length < 32) {
+      throw new Error(
+        "AUTH_SECRET must be set to a strong secret (at least 32 characters) in production."
+      );
+    }
+    return new TextEncoder().encode(secret);
+  }
+
+  return new TextEncoder().encode(
+    secret || "epack-eps-academy-local-dev-secret-change-in-production-64chars-min"
+  );
 }
 
 export async function signSessionJwt(

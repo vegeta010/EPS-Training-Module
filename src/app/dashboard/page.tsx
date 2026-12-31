@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { getCurrentUser, getLearnerRank } from "@/lib/auth/session";
 import { dbAll, dbGet } from "@/lib/db";
+import { getCurriculumBannerState } from "@/lib/governance";
+import { formatDisplayDate } from "@/lib/format-date";
 import { AuthenticatedShell } from "@/components/layout/AuthenticatedShell";
 import { DemoBanner, ProgressRing, StatusPill } from "@/components/ui/Primitives";
 import { DailyChallengeWidget } from "@/components/dashboard/DailyChallengeWidget";
@@ -127,11 +129,12 @@ export default async function DashboardPage() {
   );
 
   const rank = getLearnerRank(user.totalXp, certCount > 0);
+  const banner = getCurriculumBannerState();
 
   return (
     <AuthenticatedShell>
       <div className="space-y-6">
-        <DemoBanner />
+        <DemoBanner show={banner.show} title={banner.title} message={banner.message} />
 
         {/* A. Welcome Section & B. Learning Progress Telemetry */}
         <section className="panel-surface rounded-2xl p-6 sm:p-7 relative overflow-hidden">
@@ -158,7 +161,9 @@ export default async function DashboardPage() {
                 {user.trainingDeadline && (
                   <>
                     {" "}• Target Deadline:{" "}
-                    <span className="font-mono text-[#FFB547]">{user.trainingDeadline}</span>
+                    <span className="font-mono text-[#FFB547]">
+                      {formatDisplayDate(user.trainingDeadline)}
+                    </span>
                   </>
                 )}
               </p>

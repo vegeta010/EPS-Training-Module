@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Download, FileSpreadsheet } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbAll } from "@/lib/db";
+import { formatDisplayDate } from "@/lib/format-date";
 import { AuthenticatedShell } from "@/components/layout/AuthenticatedShell";
 import { AdminAnalyticsCharts } from "@/components/admin/AdminAnalyticsCharts";
 
@@ -115,7 +116,9 @@ export default async function AdminReportsPage() {
                     <td className="px-4 py-3 font-mono text-[#25C481]">{r.completed_courses}</td>
                     <td className="px-4 py-3 font-mono">{r.avg_score ?? "—"}%</td>
                     <td className="px-4 py-3 font-mono text-[#41D9FF]">{r.certs}</td>
-                    <td className="px-4 py-3 font-mono text-[#FFB547]">{r.training_deadline || "—"}</td>
+                    <td className="px-4 py-3 font-mono text-[#FFB547] whitespace-nowrap">
+                      {r.training_deadline ? formatDisplayDate(r.training_deadline) : "—"}
+                    </td>
                   </tr>
                 ))}
               </tbody>

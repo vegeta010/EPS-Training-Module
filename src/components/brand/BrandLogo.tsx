@@ -44,8 +44,10 @@ export function BrandLogo({ compact = false, showSlotTag = true }: BrandLogoProp
               APPROVED EPACK LOGO SLOT
             </div>
           ) : (
-            <p className="text-[11px] text-[#AAB6C6] truncate">
-              Learn the Material. Master the Process.
+            <p className="text-[11px] leading-snug text-[#AAB6C6]">
+              Learn the Material.
+              <br />
+              Master the Process.
             </p>
           )}
         </div>

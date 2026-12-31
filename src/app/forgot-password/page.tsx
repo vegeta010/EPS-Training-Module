@@ -62,7 +62,7 @@ export default function ForgotPasswordPage() {
                     href={result.devResetLink}
                     className="inline-block font-mono text-[#41D9FF] underline break-all"
                   >
-                    Open Local Password Reset Page
+                    Open Password Reset Page (Development Only)
                   </Link>
                 </div>
               )}

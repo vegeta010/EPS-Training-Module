@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbAll, dbGet } from "@/lib/db";
+import { formatDisplayDate, formatDisplayDateTime } from "@/lib/format-date";
 import { AuthenticatedShell } from "@/components/layout/AuthenticatedShell";
 import { AdminAnalyticsCharts } from "@/components/admin/AdminAnalyticsCharts";
 import { StatusPill } from "@/components/ui/Primitives";
@@ -245,7 +246,7 @@ export default async function AdminDashboardPage() {
                     </p>
                   </div>
                   <span className="font-mono text-[10px] text-[#AAB6C6] flex items-center gap-1">
-                    <Clock className="h-3 w-3" /> {a.created_at.slice(0, 16).replace("T", " ")}
+                    <Clock className="h-3 w-3" /> {formatDisplayDateTime(a.created_at)}
                   </span>
                 </div>
               ))}
@@ -268,7 +269,7 @@ export default async function AdminDashboardPage() {
                     <StatusPill variant="warning">{t.category}</StatusPill>
                   </div>
                   <p className="text-[11px] text-[#AAB6C6] mt-1">
-                    From {t.full_name} • {t.created_at.slice(0, 10)}
+                    From {t.full_name} • {formatDisplayDate(t.created_at)}
                   </p>
                 </div>
               ))}

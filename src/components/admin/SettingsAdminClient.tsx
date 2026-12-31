@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, Shield, CheckCircle2, Save } from "lucide-react";
+import { formatDisplayDateTime } from "@/lib/format-date";
 
 export function SettingsAdminClient({
   leaderboardEnabled,
@@ -173,7 +174,7 @@ export function SettingsAdminClient({
             <tbody className="divide-y divide-white/[0.06] font-mono text-[11px]">
               {auditLogs.map((a) => (
                 <tr key={a.id}>
-                  <td className="px-4 py-2.5 text-[#AAB6C6]">{a.created_at.slice(0, 19).replace("T", " ")}</td>
+                  <td className="px-4 py-2.5 text-[#AAB6C6] whitespace-nowrap">{formatDisplayDateTime(a.created_at)}</td>
                   <td className="px-4 py-2.5 text-[#41D9FF]">{a.action}</td>
                   <td className="px-4 py-2.5 text-[#F5F7FA]">{a.actor_email || "System"}</td>
                   <td className="px-4 py-2.5 text-[#AAB6C6]">{a.entity_type}</td>

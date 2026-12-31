@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import QRCode from "qrcode";
+import { formatDisplayDate } from "@/lib/format-date";
 
 export interface CertificatePdfData {
   certificateCode: string;
@@ -189,8 +190,8 @@ export async function generateCertificatePdf(
   // Metrics boxes
   const metrics = [
     { label: "ASSESSMENT SCORE", value: `${data.assessmentScore}%` },
-    { label: "COMPLETION DATE", value: toWinAnsi(data.completionDate.slice(0, 10)) },
-    { label: "VALID UNTIL", value: data.validUntil ? toWinAnsi(data.validUntil.slice(0, 10)) : "No Expiry" },
+    { label: "COMPLETION DATE", value: toWinAnsi(formatDisplayDate(data.completionDate)) },
+    { label: "VALID UNTIL", value: data.validUntil ? toWinAnsi(formatDisplayDate(data.validUntil)) : "No Expiry" },
     { label: "CERTIFICATE ID", value: toWinAnsi(data.certificateCode) },
   ];
 

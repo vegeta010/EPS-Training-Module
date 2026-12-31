@@ -5,6 +5,7 @@ import { ArrowLeft, ShieldAlert } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbGet, safeJsonParse } from "@/lib/db";
 import { sanitizeActivityConfigForClient } from "@/lib/db/activity-configs";
+import { getCurriculumBannerState, isCourseDemo } from "@/lib/governance";
 import { AuthenticatedShell } from "@/components/layout/AuthenticatedShell";
 import { DemoBanner, StatusPill } from "@/components/ui/Primitives";
 import { ActivityEngine } from "@/components/activities/ActivityEngine";
@@ -42,6 +43,8 @@ export default async function ActivityDetailPage({
 
   const isGame = row.activity_type.startsWith("game_");
   const isSafety = row.course_id === "crs_lvl_07" || row.activity_type === "game_safety";
+  const banner = getCurriculumBannerState();
+  const showBanner = row.course_id ? isCourseDemo(row.course_id) : banner.show;
 
   return (
     <AuthenticatedShell>
@@ -53,7 +56,7 @@ export default async function ActivityDetailPage({
           <ArrowLeft className="h-3.5 w-3.5" /> Back to {isGame ? "EPS Games" : "Activities"}
         </Link>
 
-        <DemoBanner compact />
+        <DemoBanner show={showBanner} title={banner.title || "CURRICULUM REVIEW ACTIVE"} compact />
 
         {isSafety && (
           <div className="rounded-xl border border-[#FF5D68]/40 bg-[#FF5D68]/[0.08] p-4 flex items-start gap-3 text-xs">

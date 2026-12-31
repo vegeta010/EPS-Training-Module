@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbAll, dbGet } from "@/lib/db";
+import { getCurriculumBannerState, isCourseDemo } from "@/lib/governance";
 import masterSeed from "@/lib/db/epack_antigravity_seed_data.json";
 import { AuthenticatedShell } from "@/components/layout/AuthenticatedShell";
 import { DemoBanner, GovernanceBadge, ProgressRing, StatusPill } from "@/components/ui/Primitives";
@@ -124,6 +125,8 @@ export default async function CourseOverviewPage({
   const firstLesson = lessons[0];
   const isLevel02 = course.id === "crs_lvl_02" || course.level_number === 2;
   const isLevel07Ehs = course.id === "crs_lvl_07" || course.level_number === 7;
+  const banner = getCurriculumBannerState();
+  const showCourseBanner = isCourseDemo(course.id);
 
   return (
     <AuthenticatedShell>
@@ -135,7 +138,14 @@ export default async function CourseOverviewPage({
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Learning Journey
         </Link>
 
-        <DemoBanner />
+        <DemoBanner
+          show={showCourseBanner}
+          title={banner.title || "CURRICULUM REVIEW ACTIVE"}
+          message={
+            banner.message ||
+            "This course is pending final EPACK technical approval in Admin Studio."
+          }
+        />
 
         {isLevel07Ehs && (
           <div className="rounded-xl border border-[#FF5D68]/45 bg-[#FF5D68]/[0.09] px-4 py-4 flex items-start gap-3 text-xs">

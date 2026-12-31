@@ -16,6 +16,8 @@ import {
   Target,
 } from "lucide-react";
 import type { AuthUser } from "@/lib/auth/session";
+import type { BannerState } from "@/lib/governance";
+import { formatDisplayDate } from "@/lib/format-date";
 import { DemoBanner } from "@/components/ui/Primitives";
 
 const TOUR_STEPS = [
@@ -41,7 +43,13 @@ const TOUR_STEPS = [
   },
 ];
 
-export function OnboardingClient({ user }: { user: AuthUser }) {
+export function OnboardingClient({
+  user,
+  banner,
+}: {
+  user: AuthUser;
+  banner: BannerState;
+}) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -55,7 +63,7 @@ export function OnboardingClient({ user }: { user: AuthUser }) {
 
   return (
     <div className="space-y-6">
-      <DemoBanner />
+      <DemoBanner show={banner.show} title={banner.title} message={banner.message} />
 
       {/* Hero Personalised Welcome Banner */}
       <div className="panel-surface rounded-2xl p-6 sm:p-8 relative overflow-hidden">
@@ -104,7 +112,12 @@ export function OnboardingClient({ user }: { user: AuthUser }) {
             { icon: IdCard, label: "Employee ID", value: user.employeeCode, mono: true },
             { icon: Building2, label: "Department", value: user.departmentName },
             { icon: Briefcase, label: "Designation", value: user.designation },
-            { icon: Calendar, label: "Joining Date", value: user.joiningDate, mono: true },
+            {
+              icon: Calendar,
+              label: "Joining Date",
+              value: formatDisplayDate(user.joiningDate),
+              mono: true,
+            },
             {
               icon: Target,
               label: "Assigned Training Programme",
@@ -113,7 +126,9 @@ export function OnboardingClient({ user }: { user: AuthUser }) {
             {
               icon: Calendar,
               label: "Completion Deadline",
-              value: user.trainingDeadline || "Not scheduled",
+              value: user.trainingDeadline
+                ? formatDisplayDate(user.trainingDeadline)
+                : "Not scheduled",
               mono: true,
             },
             {
@@ -178,7 +193,7 @@ export function OnboardingClient({ user }: { user: AuthUser }) {
                 key={item.title}
                 type="button"
                 onClick={() => setStep(idx)}
-                className={`text-left rounded-xl p-4 border transition-all ${
+                className={`flex flex-col items-start justify-start h-full text-left rounded-xl p-4 border transition-all ${
                   active
                     ? "border-[#41D9FF] bg-[#1A2940]"
                     : done

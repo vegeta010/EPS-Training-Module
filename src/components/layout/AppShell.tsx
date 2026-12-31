@@ -213,11 +213,17 @@ export function AppShell({
             {user.avatarInitials}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-[#F5F7FA]">
+            <p className="truncate text-xs font-semibold text-[#F5F7FA]" title={user.fullName}>
               {user.fullName}
             </p>
-            <p className="truncate font-mono text-[10px] text-[#AAB6C6]">
-              {user.employeeCode} • {user.departmentName}
+            <p className="font-mono text-[10px] text-[#AAB6C6] leading-tight mt-0.5">
+              {user.employeeCode}
+            </p>
+            <p
+              className="text-[11px] text-[#AAB6C6] leading-tight break-words"
+              title={user.departmentName}
+            >
+              {user.departmentName}
             </p>
           </div>
           <button
@@ -237,7 +243,7 @@ export function AppShell({
   return (
     <div className="min-h-screen bg-[#070B12] text-[#F5F7FA] flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen">
+      <aside className="hidden lg:block lg:w-72 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen">
         {sidebarContent}
       </aside>
 
@@ -322,7 +328,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="flex-1 industrial-grid px-4 py-6 lg:px-8 lg:py-8">
+        <main className="flex-1 industrial-grid px-4 pt-6 pb-20 lg:px-8 lg:pt-8 lg:pb-24">
           <div className="mx-auto max-w-7xl">{children}</div>
         </main>
       </div>

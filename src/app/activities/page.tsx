@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Puzzle, CheckCircle2, ArrowRight, Timer } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbAll } from "@/lib/db";
+import { getCurriculumBannerState } from "@/lib/governance";
 import { AuthenticatedShell } from "@/components/layout/AuthenticatedShell";
 import { DemoBanner, StatusPill } from "@/components/ui/Primitives";
 
@@ -46,10 +47,12 @@ export default async function ActivitiesPage() {
     [user.userId, user.userId]
   );
 
+  const banner = getCurriculumBannerState();
+
   return (
     <AuthenticatedShell>
       <div className="space-y-6">
-        <DemoBanner />
+        <DemoBanner show={banner.show} title={banner.title} message={banner.message} />
 
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#41D9FF]">

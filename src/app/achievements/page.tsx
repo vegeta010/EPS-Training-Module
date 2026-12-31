@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Award, Flame, Zap, CheckCircle2, Lock, Sparkles } from "lucide-react";
 import { getCurrentUser, getLearnerRank } from "@/lib/auth/session";
 import { dbAll, dbGet } from "@/lib/db";
+import { formatDisplayDate, formatDisplayDateTime } from "@/lib/format-date";
 import { AuthenticatedShell } from "@/components/layout/AuthenticatedShell";
 import { StatusPill } from "@/components/ui/Primitives";
 
@@ -166,7 +167,7 @@ export default async function AchievementsPage() {
                   <div className="pt-2 border-t border-white/[0.06] text-[10px] font-mono">
                     {earned ? (
                       <span className="text-[#25C481] inline-flex items-center gap-1">
-                        <CheckCircle2 className="h-3 w-3" /> Earned {b.earned_at!.slice(0, 10)}
+                        <CheckCircle2 className="h-3 w-3" /> Earned {formatDisplayDate(b.earned_at)}
                       </span>
                     ) : (
                       <span className="text-[#AAB6C6]">Locked milestone</span>
@@ -197,7 +198,7 @@ export default async function AchievementsPage() {
                 <div>
                   <p className="font-medium text-[#F5F7FA]">{tx.description}</p>
                   <p className="font-mono text-[10px] text-[#AAB6C6] mt-0.5">
-                    {tx.source_type.toUpperCase()} • {tx.created_at.slice(0, 16).replace("T", " ")}
+                    {tx.source_type.toUpperCase()} • {formatDisplayDateTime(tx.created_at)}
                   </p>
                 </div>
                 <span className="font-mono font-bold text-[#25C481]">+{tx.amount} XP</span>

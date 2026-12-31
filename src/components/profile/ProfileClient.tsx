@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Lock, Save, CheckCircle2 } from "lucide-react";
 import type { AuthUser } from "@/lib/auth/session";
+import { formatDisplayDate } from "@/lib/format-date";
 
 export function ProfileClient({ user }: { user: AuthUser }) {
   const router = useRouter();
@@ -67,9 +68,9 @@ export function ProfileClient({ user }: { user: AuthUser }) {
             ["Employee ID", user.employeeCode],
             ["Corporate Email", user.email],
             ["Department", user.departmentName],
-            ["Joining Date", user.joiningDate],
+            ["Joining Date", formatDisplayDate(user.joiningDate)],
             ["Assigned Programme", user.assignedPathTitle || "Common Foundation"],
-            ["Training Deadline", user.trainingDeadline || "Unscheduled"],
+            ["Training Deadline", user.trainingDeadline ? formatDisplayDate(user.trainingDeadline) : "Unscheduled"],
           ].map(([k, v]) => (
             <div key={k} className="rounded-xl border border-white/[0.08] bg-[#0B1220] p-3.5">
               <p className="text-[10px] font-mono text-[#AAB6C6]">{k}</p>

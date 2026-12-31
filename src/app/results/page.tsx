@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { CheckCircle2, XCircle, ArrowRight } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbAll } from "@/lib/db";
+import { formatDisplayDateTime } from "@/lib/format-date";
 import { AuthenticatedShell } from "@/components/layout/AuthenticatedShell";
 import { StatusPill } from "@/components/ui/Primitives";
 
@@ -74,7 +75,7 @@ export default async function ResultsIndexPage() {
                   <div>
                     <h2 className="text-sm font-semibold text-[#F5F7FA]">{a.quiz_title}</h2>
                     <p className="font-mono text-[11px] text-[#AAB6C6]">
-                      Attempt #{a.attempt_number} • {a.submitted_at.slice(0, 16).replace("T", " ")}
+                      Attempt #{a.attempt_number} • {formatDisplayDateTime(a.submitted_at)}
                     </p>
                   </div>
                 </div>

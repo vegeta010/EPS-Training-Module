@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { BookOpen, Clock, Lock, CheckCircle2, ArrowRight } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbAll } from "@/lib/db";
+import { getCurriculumBannerState } from "@/lib/governance";
 import { AuthenticatedShell } from "@/components/layout/AuthenticatedShell";
 import { DemoBanner, GovernanceBadge, StatusPill } from "@/components/ui/Primitives";
 import { EpsVisualCard } from "@/components/visuals/EpsVisuals";
@@ -37,10 +38,12 @@ export default async function CoursesPage() {
     [user.userId]
   );
 
+  const banner = getCurriculumBannerState();
+
   return (
     <AuthenticatedShell>
       <div className="space-y-6">
-        <DemoBanner />
+        <DemoBanner show={banner.show} title={banner.title} message={banner.message} />
 
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#41D9FF]">

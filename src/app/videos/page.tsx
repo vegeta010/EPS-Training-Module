@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbAll } from "@/lib/db";
 import { EPACK_VIDEO_SERIES } from "@/lib/videos/series-catalog";
+import { hasDraftVideoEpisodes } from "@/lib/governance";
 import { AuthenticatedShell } from "@/components/layout/AuthenticatedShell";
 import { DemoBanner } from "@/components/ui/Primitives";
 import { VideoSeriesClient, type SeriesEpisodeView } from "@/components/video/VideoSeriesClient";
@@ -79,10 +80,13 @@ export default async function VideoSeriesPage({
     };
   });
 
+  const showVideoBanner = hasDraftVideoEpisodes();
+
   return (
     <AuthenticatedShell>
       <div className="space-y-6">
         <DemoBanner
+          show={showVideoBanner}
           title="EPACK VIDEO SERIES GOVERNANCE"
           message="Episodes 01–02 are recorded versions; Episodes 03–14 are draft review builds pending final EPACK technical sign-off. All videos stream securely from private storage."
         />

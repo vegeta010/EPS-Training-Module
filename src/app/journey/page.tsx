@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dbAll } from "@/lib/db";
+import { getCurriculumBannerState } from "@/lib/governance";
 import { AuthenticatedShell } from "@/components/layout/AuthenticatedShell";
 import { DemoBanner, GovernanceBadge, StatusPill } from "@/components/ui/Primitives";
 
@@ -55,10 +56,12 @@ export default async function LearningJourneyPage() {
     activity_type: string;
   }>(`SELECT course_id, slug, title, activity_type FROM activities`);
 
+  const banner = getCurriculumBannerState();
+
   return (
     <AuthenticatedShell>
       <div className="space-y-6">
-        <DemoBanner />
+        <DemoBanner show={banner.show} title={banner.title} message={banner.message} />
 
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>

@@ -14,15 +14,11 @@ import { logAudit } from "@/lib/audit";
 
 export const runtime = "nodejs";
 
-const loginSchema = z
-  .object({
-    employeeId: z.string().trim().optional().default(""),
-    email: z.string().trim().optional().default(""),
-    password: z.string().min(1, "Password is required"),
-  })
-  .refine((v) => v.employeeId.length > 0 || v.email.length > 0, {
-    message: "Please enter your Employee ID or Email address.",
-  });
+const loginSchema = z.object({
+  employeeId: z.string().trim().min(1, "Employee ID is required."),
+  email: z.string().trim().email("Enter a valid corporate email address."),
+  password: z.string().min(1, "Password is required"),
+});
 
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request);

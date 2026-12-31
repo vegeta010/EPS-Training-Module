@@ -7,6 +7,7 @@ const PUBLIC_PATHS = [
   "/reset-password",
   "/verify",
   "/api/auth/login",
+  "/api/auth/demo-login",
   "/api/auth/forgot-password",
   "/api/auth/reset-password",
   "/api/certificates/verify",
